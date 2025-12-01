@@ -11,7 +11,7 @@ public class SimpleWebhookApp {
         HttpClient client = HttpClient.newHttpClient();
         
         // Step 1: Generate webhook
-        String requestBody = "{\"name\":\"John Doe\",\"regNo\":\"REG12347\",\"email\":\"john@example.com\"}";
+        String requestBody = "{\"name\":\"Student Name\",\"regNo\":\"22bce9140\",\"email\":\"student@example.com\"}";
         
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://bfhldevapigw.healthrx.co.in/hiring/generateWebhook/JAVA"))
@@ -26,9 +26,8 @@ public class SimpleWebhookApp {
         String responseBody = response.body();
         String accessToken = extractValue(responseBody, "accessToken");
         
-        // Step 2: Determine SQL query (REG12347 ends in 47 = odd)
-        // TODO: Replace with actual SQL query from Google Drive Question 1
-        String sqlQuery = "REPLACE_WITH_ACTUAL_SQL_FROM_GOOGLE_DRIVE_QUESTION_1";
+        // Step 2: Determine SQL query (22bce9140 ends in 40 = even)
+        String sqlQuery = "WITH HighEarners AS (SELECT e.EMP_ID, e.FIRST_NAME, e.LAST_NAME, e.DOB, e.DEPARTMENT, FLOOR(DATEDIFF(CURDATE(), e.DOB) / 365.25) AS AGE FROM EMPLOYEE e JOIN PAYMENTS p ON e.EMP_ID = p.EMP_ID WHERE p.AMOUNT > 70000), DeptStats AS (SELECT d.DEPARTMENT_ID, d.DEPARTMENT_NAME, AVG(h.AGE) AS AVERAGE_AGE FROM DEPARTMENT d JOIN HighEarners h ON d.DEPARTMENT_ID = h.DEPARTMENT GROUP BY d.DEPARTMENT_ID, d.DEPARTMENT_NAME), EmployeeList AS (SELECT d.DEPARTMENT_ID, d.DEPARTMENT_NAME, ds.AVERAGE_AGE, GROUP_CONCAT(CONCAT(h.FIRST_NAME, ' ', h.LAST_NAME) ORDER BY h.EMP_ID LIMIT 10) AS EMPLOYEE_LIST FROM DEPARTMENT d JOIN DeptStats ds ON d.DEPARTMENT_ID = ds.DEPARTMENT_ID JOIN HighEarners h ON d.DEPARTMENT_ID = h.DEPARTMENT GROUP BY d.DEPARTMENT_ID, d.DEPARTMENT_NAME, ds.AVERAGE_AGE) SELECT DEPARTMENT_NAME, AVERAGE_AGE, EMPLOYEE_LIST FROM EmployeeList ORDER BY DEPARTMENT_ID DESC";
         
         // Step 3: Submit solution
         String solutionBody = "{\"finalQuery\":\"" + sqlQuery + "\"}";

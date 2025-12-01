@@ -16,7 +16,7 @@ public class WebhookService implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         // Step 1: Generate webhook
-        WebhookRequest request = new WebhookRequest("John Doe", "REG12347", "john@example.com");
+        WebhookRequest request = new WebhookRequest("Student Name", "22bce9140", "student@example.com");
         
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -55,8 +55,8 @@ public class WebhookService implements CommandLineRunner {
             // Question 1 (Odd) - Sample SQL query
             return "SELECT customer_id, SUM(order_amount) as total_amount FROM orders WHERE order_date >= '2023-01-01' GROUP BY customer_id HAVING SUM(order_amount) > 1000 ORDER BY total_amount DESC";
         } else {
-            // Question 2 (Even) - Sample SQL query  
-            return "SELECT p.product_name, COUNT(o.order_id) as order_count FROM products p JOIN orders o ON p.product_id = o.product_id WHERE o.order_date BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY p.product_id, p.product_name ORDER BY order_count DESC LIMIT 10";
+            // Question 2 (Even) - Calculate average age and employee list for high earners by department
+            return "WITH HighEarners AS (SELECT e.EMP_ID, e.FIRST_NAME, e.LAST_NAME, e.DOB, e.DEPARTMENT, FLOOR(DATEDIFF(CURDATE(), e.DOB) / 365.25) AS AGE FROM EMPLOYEE e JOIN PAYMENTS p ON e.EMP_ID = p.EMP_ID WHERE p.AMOUNT > 70000), DeptStats AS (SELECT d.DEPARTMENT_ID, d.DEPARTMENT_NAME, AVG(h.AGE) AS AVERAGE_AGE FROM DEPARTMENT d JOIN HighEarners h ON d.DEPARTMENT_ID = h.DEPARTMENT GROUP BY d.DEPARTMENT_ID, d.DEPARTMENT_NAME), EmployeeList AS (SELECT d.DEPARTMENT_ID, d.DEPARTMENT_NAME, ds.AVERAGE_AGE, GROUP_CONCAT(CONCAT(h.FIRST_NAME, ' ', h.LAST_NAME) ORDER BY h.EMP_ID LIMIT 10) AS EMPLOYEE_LIST FROM DEPARTMENT d JOIN DeptStats ds ON d.DEPARTMENT_ID = ds.DEPARTMENT_ID JOIN HighEarners h ON d.DEPARTMENT_ID = h.DEPARTMENT GROUP BY d.DEPARTMENT_ID, d.DEPARTMENT_NAME, ds.AVERAGE_AGE) SELECT DEPARTMENT_NAME, AVERAGE_AGE, EMPLOYEE_LIST FROM EmployeeList ORDER BY DEPARTMENT_ID DESC";
         }
     }
     
