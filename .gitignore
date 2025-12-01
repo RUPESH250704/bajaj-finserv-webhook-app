@@ -1,0 +1,8 @@
+target/
+*.class
+*.log
+*.jar
+!webhook-app.jar
+.DS_Store
+.vscode/
+.idea/
